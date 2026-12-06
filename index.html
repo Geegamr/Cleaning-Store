@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cruces Clean Co. — House cleaning in Las Cruces, NM</title>
+    <meta
+      name="description"
+      content="House cleaning in Las Cruces, NM. Small room $100–$150, medium room $200–$225, large room $270+. Prices confirmed before we start. Call or text (575) 235-2926."
+    />
+    <meta name="theme-color" content="#f3f6f2" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:ital,wght@0,400..600;1,400..500&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Runs before paint so saved preferences never flash the wrong theme or lang.
+      (function () {
+        try {
+          var theme = localStorage.getItem("cruces-clean.theme");
+          document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
+          var requested = new URLSearchParams(window.location.search).get("lang");
+          var savedLang = localStorage.getItem("cruces-clean.lang");
+          if (requested === "es" || (requested === null && savedLang === "es")) {
+            document.documentElement.lang = "es";
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://geegamr.github.io/Cleaning-Store/sitemap.xml
