@@ -1,11 +1,12 @@
 import { BUSINESS } from "../data";
+import { useToday } from "../hooks/useToday";
 import { useI18n } from "../i18n";
 import { Clock, MapPin, Phone } from "./Icons";
 import { Logo } from "./Logo";
 
 export function Footer() {
   const { t } = useI18n();
-  const year = new Date().getFullYear();
+  const year = useToday().getFullYear();
 
   return (
     <footer className="site-footer" id="site-footer">

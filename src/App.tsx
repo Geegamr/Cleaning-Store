@@ -12,6 +12,7 @@ import { TrustBar } from "./components/TrustBar";
 import { useEstimate } from "./hooks/useEstimate";
 import { useTheme } from "./hooks/useTheme";
 import { LanguageProvider, useI18n } from "./i18n";
+import type { Language } from "./types";
 
 function Site() {
   const { t } = useI18n();
@@ -43,9 +44,14 @@ function Site() {
   );
 }
 
-export default function App() {
+interface AppProps {
+  /** Set by the prerender step; the browser derives it from the URL instead. */
+  initialLanguage?: Language;
+}
+
+export default function App({ initialLanguage }: AppProps) {
   return (
-    <LanguageProvider>
+    <LanguageProvider initialLanguage={initialLanguage}>
       <Site />
     </LanguageProvider>
   );

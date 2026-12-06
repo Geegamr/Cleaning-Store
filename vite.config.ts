@@ -5,8 +5,14 @@ import react from "@vitejs/plugin-react";
 // so production builds use that subpath. `npm run dev` stays at the root.
 const pagesBase = "/Cleaning-Store/";
 
+// Prerendered HTML bakes in the date; the client starts from the same value.
+const buildTime = new Date().toISOString();
+
 export default defineConfig(({ command }) => ({
   base: command === "build" ? pagesBase : "/",
+  define: {
+    __BUILD_TIME__: JSON.stringify(buildTime),
+  },
   plugins: [react()],
   server: {
     host: "0.0.0.0",

@@ -1,12 +1,9 @@
 import type { Language } from "../types";
-
-const SITE_URL = "https://geegamr.github.io/Cleaning-Store/";
-const SPANISH_URL = `${SITE_URL}?lang=es`;
+import { SITE_ES_URL, SITE_URL } from "./site";
 
 /**
- * One page serves both languages, so a static canonical could only ever
- * describe one of them. Google asks for the canonical to be left out of the
- * HTML and set from JavaScript in that case, which is what this does.
+ * Each language is prerendered with its own canonical, so this only keeps that
+ * tag right when someone switches language without reloading the page.
  */
 export function syncCanonical(lang: Language): void {
   let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -17,5 +14,5 @@ export function syncCanonical(lang: Language): void {
     document.head.append(canonical);
   }
 
-  canonical.href = lang === "es" ? SPANISH_URL : SITE_URL;
+  canonical.href = lang === "es" ? SITE_ES_URL : SITE_URL;
 }

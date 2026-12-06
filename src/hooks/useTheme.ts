@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Theme } from "../types";
+import { useIsomorphicLayoutEffect } from "./useIsomorphicLayoutEffect";
 
 const STORAGE_KEY = "cruces-clean.theme";
 
@@ -13,9 +14,19 @@ function currentTheme(): Theme {
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(currentTheme);
+  // Start light to match the prerendered HTML; the pre-paint script may have
+  // already put another theme on <html>, which the effect below picks up.
+  const [theme, setTheme] = useState<Theme>("light");
+  const [ready, setReady] = useState(false);
+
+  useIsomorphicLayoutEffect(() => {
+    setTheme(currentTheme());
+    setReady(true);
+  }, []);
 
   useEffect(() => {
+    if (!ready) return;
+
     document.documentElement.dataset.theme = theme;
 
     document
@@ -27,7 +38,7 @@ export function useTheme() {
     } catch {
       // Private browsing can block storage; the theme still works for this tab.
     }
-  }, [theme]);
+  }, [ready, theme]);
 
   const toggleTheme = useCallback(() => {
     setTheme((value) => (value === "light" ? "dark" : "light"));

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { BUSINESS } from "../data";
+import { useToday } from "../hooks/useToday";
 import { useI18n } from "../i18n";
 import { monthName } from "../lib/format";
 import type { Theme } from "../types";
@@ -40,6 +41,7 @@ interface HeaderProps {
 
 export function Header({ theme, onToggleTheme }: HeaderProps) {
   const { lang, t } = useI18n();
+  const today = useToday();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -71,7 +73,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
     <>
       <aside className="announce" aria-label={t.announce.label}>
         <div className="shell announce__inner">
-          <p>{t.announce.booking(monthName(lang))}</p>
+          <p>{t.announce.booking(monthName(lang, today))}</p>
           <a href={BUSINESS.phoneHref}>
             <Phone width={13} height={13} />
             {BUSINESS.phoneDisplay}

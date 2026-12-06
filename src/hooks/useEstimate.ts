@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { CONDITIONS, MAX_ROOMS_PER_SIZE, ROOM_SIZES } from "../data";
 import { buildQuote } from "../lib/pricing";
 import type { ConditionId, Quantities, SizeId } from "../types";
+import { useIsomorphicLayoutEffect } from "./useIsomorphicLayoutEffect";
 
 const STORAGE_KEY = "cruces-clean.estimate.v1";
 
@@ -50,17 +51,30 @@ function readStored(): EstimateState {
 }
 
 export function useEstimate() {
-  const [state] = useState(readStored);
-  const [quantities, setQuantities] = useState<Quantities>(state.quantities);
-  const [condition, setCondition] = useState<ConditionId>(state.condition);
+  // Prerendered HTML shows the empty estimate, so the first render must too;
+  // saved rooms arrive right after hydration.
+  const [quantities, setQuantities] = useState<Quantities>(DEFAULT_STATE.quantities);
+  const [condition, setCondition] = useState<ConditionId>(DEFAULT_STATE.condition);
+  const [restored, setRestored] = useState(false);
+
+  // A layout effect swaps the saved rooms in before the first paint, so a
+  // returning visitor never sees the example quote.
+  useIsomorphicLayoutEffect(() => {
+    const stored = readStored();
+    setQuantities(stored.quantities);
+    setCondition(stored.condition);
+    setRestored(true);
+  }, []);
 
   useEffect(() => {
+    if (!restored) return;
+
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ quantities, condition }));
     } catch {
       // Storage is a convenience, not a requirement.
     }
-  }, [quantities, condition]);
+  }, [restored, quantities, condition]);
 
   const stepQuantity = useCallback((size: SizeId, delta: number) => {
     setQuantities((current) => ({

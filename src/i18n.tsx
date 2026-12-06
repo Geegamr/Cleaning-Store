@@ -1,9 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { syncCanonical } from "./lib/seo";
+import { ES_ROUTE, routeFor } from "./lib/site";
 import type { Language } from "./types";
 
-const STORAGE_KEY = "cruces-clean.lang";
+export const LANG_STORAGE_KEY = "cruces-clean.lang";
 
 const en = {
   meta: {
@@ -627,18 +628,33 @@ interface I18nValue {
 
 const I18nContext = createContext<I18nValue | null>(null);
 
-function readLanguage(): Language {
+/** The URL decides the language: / is English, /es/ is Spanish. */
+function detectLanguage(): Language {
   try {
-    const requested = new URLSearchParams(window.location.search).get("lang");
-    if (requested === "es" || requested === "en") return requested;
-    return localStorage.getItem(STORAGE_KEY) === "es" ? "es" : "en";
+    const { pathname, search } = window.location;
+    const path = pathname.replace(/index\.html$/, "");
+    const route = path.endsWith("/") ? path : `${path}/`;
+    if (route === ES_ROUTE) return "es";
+    // Dev serves one entry, so the query and the saved choice both count there.
+    if (import.meta.env.DEV) {
+      const requested = new URLSearchParams(search).get("lang");
+      if (requested === "es" || requested === "en") return requested;
+      if (localStorage.getItem(LANG_STORAGE_KEY) === "es") return "es";
+    }
   } catch {
-    return "en";
+    // Fall through to English.
   }
+  return "en";
 }
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Language>(readLanguage);
+interface LanguageProviderProps {
+  children: ReactNode;
+  /** Prerendering passes the page's language so the static markup is correct. */
+  initialLanguage?: Language;
+}
+
+export function LanguageProvider({ children, initialLanguage }: LanguageProviderProps) {
+  const [lang, setLang] = useState<Language>(() => initialLanguage ?? detectLanguage());
   const t = DICTIONARIES[lang];
 
   useEffect(() => {
@@ -651,15 +667,20 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     syncCanonical(lang);
 
     try {
-      localStorage.setItem(STORAGE_KEY, lang);
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
     } catch {
       // Storage is a convenience, not a requirement.
     }
 
-    // Keep the Spanish page shareable without adding a router: ?lang=es.
+    // Point the address bar at this language's page; /es/ has its own HTML.
     const url = new URL(window.location.href);
-    if (lang === "es") url.searchParams.set("lang", "es");
-    else url.searchParams.delete("lang");
+    url.searchParams.delete("lang");
+    if (import.meta.env.DEV) {
+      // One entry in dev, so the query carries the language there.
+      if (lang === "es") url.searchParams.set("lang", "es");
+    } else {
+      url.pathname = routeFor(lang);
+    }
     window.history.replaceState(null, "", url);
   }, [lang, t]);
 
@@ -672,4 +693,9 @@ export function useI18n(): I18nValue {
   const value = useContext(I18nContext);
   if (!value) throw new Error("useI18n must be used inside LanguageProvider");
   return value;
+}
+
+/** The prerender step needs the same head copy the components render. */
+export function getMeta(lang: Language) {
+  return DICTIONARIES[lang].meta;
 }
