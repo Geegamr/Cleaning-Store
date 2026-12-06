@@ -1,5 +1,5 @@
 import type { Language } from "../types";
-import { SITE_ES_URL, SITE_URL } from "./site";
+import { SITE_EN_URL, SITE_ES_URL } from "./site";
 
 /**
  * Each language is prerendered with its own canonical, so this only keeps that
@@ -14,5 +14,5 @@ export function syncCanonical(lang: Language): void {
     document.head.append(canonical);
   }
 
-  canonical.href = lang === "es" ? SITE_ES_URL : SITE_URL;
+  canonical.href = lang === "es" ? SITE_ES_URL : SITE_EN_URL;
 }

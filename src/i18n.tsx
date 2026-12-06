@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { syncCanonical } from "./lib/seo";
-import { ES_ROUTE, routeFor } from "./lib/site";
+import { languageForPath, routeFor } from "./lib/site";
 import type { Language } from "./types";
 
 export const LANG_STORAGE_KEY = "cruces-clean.lang";
@@ -281,14 +281,17 @@ const en = {
   },
   message: {
     intro: "Hi, I'd like a cleaning.",
-    empty: "Hi, I'd like a cleaning. Can you give me a price?",
+    empty: "Hi, I'd like a cleaning. Can you give me a price?\n\nName:",
     photoRequest:
-      "Hi, I'd like a cleaning. I'm not sure how dirty it is — can I send you a photo?",
+      "Hi, I'd like a cleaning. I'm not sure how dirty it is — can I send you a photo?\n\nName:",
     total: "Estimated total",
     dirtiness: "Dirtiness",
     name: "Name:",
     address: "Address:",
     day: "Day that works:",
+    copiedForText: (phone: string) =>
+      `Message copied — paste it into a text to ${phone}.`,
+    copyFailedForText: (phone: string) => `Couldn't copy the message. Text us at ${phone}.`,
   },
   footer: {
     blurb:
@@ -589,14 +592,17 @@ const es: Copy = {
   },
   message: {
     intro: "Hola, quiero una limpieza.",
-    empty: "Hola, quiero una limpieza. ¿Me pueden dar un precio?",
+    empty: "Hola, quiero una limpieza. ¿Me pueden dar un precio?\n\nNombre:",
     photoRequest:
-      "Hola, quiero una limpieza. No estoy seguro de qué tan sucio está. ¿Les mando una foto?",
+      "Hola, quiero una limpieza. No estoy seguro de qué tan sucio está. ¿Les mando una foto?\n\nNombre:",
     total: "Total estimado",
     dirtiness: "Suciedad",
     name: "Nombre:",
     address: "Dirección:",
     day: "Día que me acomoda:",
+    copiedForText: (phone: string) =>
+      `Mensaje copiado — pégalo en un texto al ${phone}.`,
+    copyFailedForText: (phone: string) => `No se pudo copiar. Mándanos un texto al ${phone}.`,
   },
   footer: {
     blurb:
@@ -630,19 +636,18 @@ interface I18nValue {
 
 const I18nContext = createContext<I18nValue | null>(null);
 
-/** The URL decides the language: / is English, /es/ is Spanish. */
+/** The URL decides the language: /en/ and the root are English, /es/ is Spanish. */
 function detectLanguage(): Language {
   try {
     const { pathname, search } = window.location;
-    const path = pathname.replace(/index\.html$/, "");
-    const route = path.endsWith("/") ? path : `${path}/`;
-    if (route === ES_ROUTE) return "es";
     // Dev serves one entry, so the query and the saved choice both count there.
     if (import.meta.env.DEV) {
       const requested = new URLSearchParams(search).get("lang");
       if (requested === "es" || requested === "en") return requested;
       if (localStorage.getItem(LANG_STORAGE_KEY) === "es") return "es";
+      return "en";
     }
+    return languageForPath(pathname);
   } catch {
     // Fall through to English.
   }
@@ -674,13 +679,14 @@ export function LanguageProvider({ children, initialLanguage }: LanguageProvider
       // Storage is a convenience, not a requirement.
     }
 
-    // Point the address bar at this language's page; /es/ has its own HTML.
+    // Point the address bar at this language's page; each has its own HTML.
     const url = new URL(window.location.href);
     url.searchParams.delete("lang");
     if (import.meta.env.DEV) {
       // One entry in dev, so the query carries the language there.
       if (lang === "es") url.searchParams.set("lang", "es");
-    } else {
+    } else if (languageForPath(url.pathname) !== lang) {
+      // The root already serves English, so only move between the two pages.
       url.pathname = routeFor(lang);
     }
     window.history.replaceState(null, "", url);

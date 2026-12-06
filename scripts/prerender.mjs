@@ -2,9 +2,10 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  BASE_PATH,
+  EN_ROUTE,
   ES_ROUTE,
   LANG_STORAGE_KEY,
+  SITE_EN_URL,
   SITE_ES_URL,
   SITE_URL,
   meta,
@@ -46,13 +47,13 @@ const alternates = new Map(
   ]),
 );
 const expectedAlternates = new Map([
-  ["en", SITE_URL],
+  ["en", SITE_EN_URL],
   ["es", SITE_ES_URL],
   ["x-default", SITE_URL],
 ]);
 
-if (canonicalTags.length !== 1 || canonicalTags[0] !== SITE_URL) {
-  throw new Error("index.html needs exactly one canonical pointing at SITE_URL");
+if (canonicalTags.length !== 1 || canonicalTags[0] !== SITE_EN_URL) {
+  throw new Error("index.html needs exactly one canonical pointing at SITE_EN_URL");
 }
 
 for (const [hreflang, href] of expectedAlternates) {
@@ -69,25 +70,39 @@ if (!/<title>[\s\S]*?<\/title>/.test(template) || !/name="description"/.test(tem
  * Runs before paint. The two pages are separate files, so an old ?lang= link
  * (or a saved preference) has to be forwarded to the page it now belongs to.
  */
-function headScript(lang) {
+function headScript(lang, atRoot) {
   if (lang === "es") {
     return `<script>
-      // A link that asks for English belongs on the root page.
+      // A link that asks for English belongs on the English page.
       (function () {
         try {
           var params = new URLSearchParams(location.search);
           if (params.get("lang") !== "en") return;
-          // Keep ?lang=en: without it the English page would honour a saved
-          // Spanish preference and send this visitor straight back.
           var query = params.toString();
-          location.replace("${BASE_PATH}" + (query ? "?" + query : "") + location.hash);
+          location.replace("${EN_ROUTE}" + (query ? "?" + query : "") + location.hash);
+        } catch (error) {}
+      })();
+    </script>`;
+  }
+
+  if (!atRoot) {
+    return `<script>
+      // /en/ is an explicit English link, so it wins over a saved Spanish
+      // preference; only ?lang=es belongs on the Spanish page.
+      (function () {
+        try {
+          var params = new URLSearchParams(location.search);
+          if (params.get("lang") !== "es") return;
+          params.delete("lang");
+          var query = params.toString();
+          location.replace("${ES_ROUTE}" + (query ? "?" + query : "") + location.hash);
         } catch (error) {}
       })();
     </script>`;
   }
 
   return `<script>
-    // ?lang=es links and saved Spanish preferences belong on the Spanish page.
+    // The bare site URL opens the language this visitor saved last time.
     (function () {
       try {
         var params = new URLSearchParams(location.search);
@@ -102,9 +117,9 @@ function headScript(lang) {
   </script>`;
 }
 
-function buildPage(lang) {
+function buildPage(lang, atRoot = false) {
   const pageMeta = meta(lang);
-  const canonical = lang === "es" ? SITE_ES_URL : SITE_URL;
+  const canonical = lang === "es" ? SITE_ES_URL : SITE_EN_URL;
   const markup = render(lang);
 
   let html = template.replace('<html lang="en"', () => `<html lang="${lang}"`);
@@ -125,7 +140,7 @@ function buildPage(lang) {
   // sniffs UTF-8 from the first 1024 bytes of the document.
   html = html.replace(
     '<meta charset="UTF-8" />',
-    () => `<meta charset="UTF-8" />\n    ${headScript(lang)}`,
+    () => `<meta charset="UTF-8" />\n    ${headScript(lang, atRoot)}`,
   );
   html = html.replace(ROOT, () => `<div id="root">${markup}</div>`);
 
@@ -145,13 +160,16 @@ function buildPage(lang) {
   return html;
 }
 
+// The root stays the default English door; /en/ is the English address that
+// canonical and hreflang point at.
 const pages = [
-  { lang: "en", file: "index.html" },
+  { lang: "en", file: "index.html", atRoot: true },
+  { lang: "en", file: path.join("en", "index.html") },
   { lang: "es", file: path.join("es", "index.html") },
 ];
 
-for (const { lang, file } of pages) {
-  const html = buildPage(lang);
+for (const { lang, file, atRoot } of pages) {
+  const html = buildPage(lang, atRoot);
   const target = path.join(dist, file);
   await mkdir(path.dirname(target), { recursive: true });
   await writeFile(target, html, "utf8");

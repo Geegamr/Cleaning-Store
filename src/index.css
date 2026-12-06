@@ -1111,6 +1111,18 @@ html[lang="es"] .hero__title {
   margin-top: 0.25rem;
 }
 
+.handoff-note {
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.contact .handoff-note {
+  color: color-mix(in srgb, var(--on-brand) 82%, transparent);
+}
+
 .summary__note {
   margin-top: 0.75rem;
   color: var(--muted);

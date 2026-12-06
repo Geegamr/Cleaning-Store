@@ -24,7 +24,8 @@ interface PricingProps {
 
 export function Pricing({ estimate }: PricingProps) {
   const { t } = useI18n();
-  const { copyState, copy, resetCopy, textHref } = useEstimateHandoff(estimate);
+  const { copyState, copy, resetCopy, textState, onTextClick, textHref } =
+    useEstimateHandoff(estimate);
   const { quote, condition, quantities } = estimate;
   const photoHref = smsHref(t.message.photoRequest);
   const controlsRef = useRef<HTMLDivElement | null>(null);
@@ -248,7 +249,7 @@ export function Pricing({ estimate }: PricingProps) {
                 <Phone width={17} height={17} />
                 {t.pricing.call} {BUSINESS.phoneDisplay}
               </a>
-              <a className="btn btn--ghost btn--block" href={textHref}>
+              <a className="btn btn--ghost btn--block" href={textHref} onClick={onTextClick}>
                 <MessageCircle width={17} height={17} />
                 {quote.rooms > 0 ? t.pricing.text : t.pricing.textEmpty}
               </a>
@@ -261,6 +262,13 @@ export function Pricing({ estimate }: PricingProps) {
                       ? t.pricing.copyFailed
                       : t.pricing.copy}
                 </button>
+              )}
+              {textState !== "idle" && (
+                <p className="handoff-note" role="status">
+                  {textState === "copied"
+                    ? t.message.copiedForText(BUSINESS.phoneDisplay)
+                    : t.message.copyFailedForText(BUSINESS.phoneDisplay)}
+                </p>
               )}
             </div>
 

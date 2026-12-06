@@ -10,7 +10,8 @@ interface ContactProps {
 
 export function Contact({ estimate }: ContactProps) {
   const { t } = useI18n();
-  const { copyState, copy, textHref } = useEstimateHandoff(estimate);
+  const { copyState, copy, textState, onTextClick, textHref } =
+    useEstimateHandoff(estimate);
 
   return (
     <section className="contact" id="book" aria-labelledby="contact-title">
@@ -45,7 +46,11 @@ export function Contact({ estimate }: ContactProps) {
             <a className="btn btn--on-brand btn--block" href={BUSINESS.phoneHref}>
               {t.contact.call(BUSINESS.phoneDisplay)}
             </a>
-            <a className="btn btn--outline-brand btn--block" href={textHref}>
+            <a
+              className="btn btn--outline-brand btn--block"
+              href={textHref}
+              onClick={onTextClick}
+            >
               <MessageCircle width={17} height={17} />
               {estimate.quote.rooms > 0 ? t.contact.text : t.contact.textEmpty}
             </a>
@@ -58,6 +63,13 @@ export function Contact({ estimate }: ContactProps) {
                     ? t.contact.copyFailed
                     : t.contact.copy}
               </button>
+            )}
+            {textState !== "idle" && (
+              <p className="handoff-note" role="status">
+                {textState === "copied"
+                  ? t.message.copiedForText(BUSINESS.phoneDisplay)
+                  : t.message.copyFailedForText(BUSINESS.phoneDisplay)}
+              </p>
             )}
           </div>
 

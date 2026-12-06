@@ -47,3 +47,20 @@ export function buildEstimateMessage(quote: Quote, conditionId: ConditionId, t: 
 export function smsHref(body: string): string {
   return `${BUSINESS.smsBase}?&body=${encodeURIComponent(body)}`;
 }
+
+/**
+ * Phones and tablets hand an sms: link to their messaging app; desktop
+ * browsers usually have nothing registered for it and do nothing at all, so
+ * the buttons copy the message there instead.
+ */
+export function canSendText(): boolean {
+  if (typeof navigator === "undefined") return true;
+
+  const ua = navigator.userAgent;
+  if (/Android|iPhone|iPad|iPod|IEMobile|Opera Mini|Mobile|Tablet|Windows Phone/i.test(ua)) {
+    return true;
+  }
+
+  // iPadOS reports a desktop Mac user agent but still sends texts.
+  return /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+}
