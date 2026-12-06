@@ -36,6 +36,7 @@ export function buildEstimateMessage(quote: Quote, conditionId: ConditionId, t: 
     "",
     `${t.message.total}: ${priceRange(quote.totalMin, quote.totalMax, quote.totalSuffix)}`,
     "",
+    t.message.name,
     t.message.address,
     t.message.day,
   );
