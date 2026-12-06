@@ -24,6 +24,7 @@ export function Hero({ estimate }: HeroProps) {
       <div className="shell hero__grid">
         <div className="hero__copy">
           <h1 className="hero__title" id="hero-title">
+            <span className="hero__title-kicker">{t.hero.kicker}</span>
             {t.hero.title}
             <span className="hero__title-line">{t.hero.titleLine}</span>
           </h1>

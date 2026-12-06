@@ -52,6 +52,7 @@ const en = {
     themeTitle: (next: string) => `Switch to ${next} mode`,
   },
   hero: {
+    kicker: "House cleaning in Las Cruces.",
     title: "Dust happens.",
     titleLine: "We handle it",
     sub: "House cleaning for the high desert — the caliche dust, the hard water, the windy weeks. Regular products, prices confirmed before we start, and a real person on the phone.",
@@ -363,6 +364,7 @@ const es: Copy = {
     themeTitle: (next: string) => `Cambiar a modo ${next}`,
   },
   hero: {
+    kicker: "Limpieza de casas en Las Cruces.",
     title: "El polvo llega.",
     titleLine: "Nosotros también",
     sub: "Limpieza de casas para el desierto: el polvo, el agua dura, las semanas de viento. Productos regulares, precios confirmados antes de empezar y una persona real al teléfono.",

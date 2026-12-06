@@ -570,6 +570,18 @@ p {
   display: block;
 }
 
+/* Says what the business sells before the slogan, in the same display face
+   and brand green the example-estimate label uses. */
+.hero__title-kicker {
+  display: block;
+  margin-bottom: 0.45rem;
+  color: var(--brand);
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
 /* Spanish headlines run longer; keep them to two lines without shrinking the
    English hero. */
 html[lang="es"] .hero__title {
