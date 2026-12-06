@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { syncCanonical } from "./lib/seo";
 import type { Language } from "./types";
 
 const STORAGE_KEY = "cruces-clean.lang";
@@ -646,6 +647,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
     const description = document.querySelector('meta[name="description"]');
     if (description) description.setAttribute("content", t.meta.description);
+
+    syncCanonical(lang);
 
     try {
       localStorage.setItem(STORAGE_KEY, lang);
