@@ -2,10 +2,11 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 // GitHub Pages serves this repo from https://geegamr.github.io/Cleaning-Store/,
-// so production builds and `npm run preview` use that subpath. `npm run dev`
-// stays at the root.
-export default defineConfig(({ mode }) => ({
-  base: mode === "development" ? "/" : "/Cleaning-Store/",
+// so production builds use that subpath. `npm run dev` stays at the root.
+const pagesBase = "/Cleaning-Store/";
+
+export default defineConfig(({ command }) => ({
+  base: command === "build" ? pagesBase : "/",
   plugins: [react()],
   server: {
     host: "0.0.0.0",

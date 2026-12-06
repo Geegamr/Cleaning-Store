@@ -1,5 +1,10 @@
 name: Deploy to GitHub Pages
 
+# This job can only publish while Pages uses Actions as its source:
+# Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+# A branch source keeps serving the repository root instead, which is the
+# unbuilt Vite entry and shows a blank page.
+
 on:
   push:
     branches: [main]
