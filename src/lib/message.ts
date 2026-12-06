@@ -7,7 +7,16 @@ import { money, priceRange } from "./format";
 export function buildEstimateMessage(quote: Quote, conditionId: ConditionId, t: Copy): string {
   if (quote.rooms === 0) return t.message.empty;
 
-  const parts: string[] = [t.message.intro, ""];
+  // A text notification only previews the first line, so the job size and the
+  // price ride along with the greeting.
+  const parts: string[] = [
+    `${t.message.intro} ${t.pricing.rooms(quote.rooms)}, ${priceRange(
+      quote.totalMin,
+      quote.totalMax,
+      quote.totalSuffix,
+    )}.`,
+    "",
+  ];
 
   for (const line of quote.lines) {
     parts.push(
